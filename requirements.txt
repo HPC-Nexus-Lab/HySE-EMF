@@ -1,0 +1,2 @@
+# Needed by the original Omegawatt scripts (method 1)
+pandas

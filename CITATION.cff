@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this framework, please cite the publication below."
+title: "HySE-EMF: Hybrid Hardware & Software Energy Measurement Framework"
+version: "1.2"
+license: MIT
+authors:
+  - family-names: Asgher
+    given-names: Urooj
+    orcid: "https://orcid.org/0000-0001-9218-3307"
+    affiliation: "HPC-Nexus Lab, Technological University Dublin"
+preferred-citation:
+  type: conference-paper
+  title: "Evaluating Hardware and Software Power Measurement Tools: Assessing Accuracy in Measuring Application Energy Consumption for Data-Parallel Workloads"
+  authors:
+    - family-names: Asgher
+      given-names: Urooj
+      orcid: "https://orcid.org/0000-0001-9218-3307"
+    - family-names: Malik
+      given-names: Tania
+  collection-title: "Proceedings of the Fourth International Conference on Innovations in Computing Research (ICR'25)"
+  collection-type: proceedings
+  conference:
+    name: "International Conference on Innovations in Computing Research (ICR'25)"
+  publisher:
+    name: "Springer Nature Switzerland"
+    city: "Cham"
+  start: 460
+  end: 470
+  year: 2025
+  month: 6
+  doi: "10.1007/978-3-031-95652-2_39"

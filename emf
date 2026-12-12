@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+# -----------------------------------------------------------------------------
+# HySE-EMF: Hybrid Hardware & Software Energy Measurement Framework (v1.2)
+# Author : Urooj Asgher, HPC-Nexus Lab, Technological University Dublin
+# ORCID  : 0000-0001-9218-3307
+#
+# Measures the total and dynamic energy of an application (executable) with
+#   1) Omegawatt physical power meter (whole server)
+#   2) LIKWID  (RAPL: CPU packages + DRAM)
+#   3) perf    (RAPL: CPU packages + DRAM)
+# The measurements are done by the original, tested scripts in
+# original-frameworks/; this program adds the menu, repetitions, rest periods,
+# statistics and result folders.
+#
+# Run without arguments for the interactive menu:   ./emf
+# Run ./emf --help for the non-interactive options.
+# -----------------------------------------------------------------------------
+import argparse
+import os
+import shlex
+import sys
+
+sys.dont_write_bytecode = True   # do not create __pycache__ folders
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from emf_core import ROOT, config, version                      # noqa: E402
+from emf_core.backends import METHODS, get_method               # noqa: E402
+from emf_core.experiment import run_experiment, _hms            # noqa: E402
+
+APP_DIR = os.path.join(ROOT, "applications")
+
+BANNER = r"""
+ ==========================================================================
+   HySE-EMF   (version %s)
+   Hybrid Hardware & Software Energy Measurement Framework
+   Urooj Asgher | HPC-Nexus Lab | TU Dublin
+ ==========================================================================""" % version()
+
+
+def list_apps():
+    apps = []
+    if os.path.isdir(APP_DIR):
+        for f in sorted(os.listdir(APP_DIR)):
+            p = os.path.join(APP_DIR, f)
+            if os.path.isfile(p) and os.access(p, os.X_OK) and not f.startswith("."):
+                apps.append(p)
+    return apps
+
+
+def ask(prompt, default=None):
+    suffix = " [%s]" % default if default not in (None, "") else ""
+    try:
+        ans = input("%s%s: " % (prompt, suffix)).strip()
+    except EOFError:
+        ans = ""
+    return ans if ans else ("" if default is None else str(default))
+
+
+def ask_int(prompt, default, minimum=0):
+    while True:
+        a = ask(prompt, default)
+        try:
+            v = int(float(a))
+            if v >= minimum:
+                return v
+        except ValueError:
+            pass
+        print("   Please enter a whole number >= %d." % minimum)
+
+
+def do_check():
+    print(BANNER)
+    print("\nChecking which measurement methods can run on this machine:\n")
+    any_ok = False
+    for i, m in enumerate(METHODS, 1):
+        ok, msgs = m.check()
+        any_ok |= ok
+        print("  %d) %-10s %-9s  %s" % (i, m.name, "READY" if ok else "NOT READY", m.scope))
+        print("        - original script: original-frameworks/%s/%s" % (m.folder, m.files[0]))
+        for line in msgs:
+            print("        - " + line)
+        print()
+    apps = list_apps()
+    print("Applications in %s: %s" % (APP_DIR, ", ".join(os.path.basename(a) for a in apps)
+                                       if apps else "none yet (copy your executable there)"))
+    return 0 if any_ok else 1
+
+
+def interactive():
+    print(BANNER)
+
+    # ---- application
+    apps = list_apps()
+    print("\nStep 1 - Application")
+    if apps:
+        print("Executables found in applications/:")
+        for i, a in enumerate(apps, 1):
+            print("   %d) %s" % (i, os.path.basename(a)))
+        print("   (or type the full path of another executable)")
+    else:
+        print("No executables found in %s." % APP_DIR)
+        print("Copy your executable there (and chmod +x it), or type its full path.")
+    while True:
+        a = ask("Choose application", "1" if apps else None)
+        if a.isdigit() and 1 <= int(a) <= len(apps):
+            app = apps[int(a) - 1]
+            break
+        p = os.path.expanduser(a)
+        if a and os.path.isfile(p) and os.access(p, os.X_OK):
+            app = p
+            break
+        print("   Not a valid choice / not an executable file.")
+    args = shlex.split(ask("Arguments for %s (e.g. problem size; Enter for none)"
+                           % os.path.basename(app), ""))
+    threads = ask("OMP_NUM_THREADS (Enter = do not set)", "")
+
+    # ---- method
+    print("\nStep 2 - Measurement method")
+    print("   1) Physical power meter  - Omegawatt  (whole server, wall power)")
+    print("   2) Software-based tool   - LIKWID     (CPU packages + DRAM, RAPL)")
+    print("   3) Software-based tool   - perf       (CPU packages + DRAM, RAPL)")
+    while True:
+        try:
+            method = get_method(ask("Choose method (1/2/3)"))
+            break
+        except ValueError as e:
+            print("   " + str(e))
+    ok, msgs = method.check()
+    for line in msgs:
+        print("   - " + line)
+    if not ok:
+        print("\n%s is not ready on this machine. Fix the problem above (or run ./emf --check)."
+              % method.name)
+        return 1
+
+    # ---- experiment settings
+    print("\nStep 3 - Experiment settings")
+    reps = ask_int("Number of repetitions", config.DEFAULT_REPETITIONS, 1)
+    rest_min = ask("Rest between repetitions in minutes", config.DEFAULT_REST_SECONDS / 60.0)
+    try:
+        rest_s = max(0, int(round(float(rest_min) * 60)))
+    except ValueError:
+        rest_s = config.DEFAULT_REST_SECONDS
+
+    print("\nSummary")
+    print("   Application : %s %s" % (app, " ".join(args)))
+    if threads:
+        print("   Threads     : OMP_NUM_THREADS=%s" % threads)
+    print("   Method      : %s (%s)" % (method.name, method.scope))
+    print("   Script      : original-frameworks/%s/%s" % (method.folder, method.files[0]))
+    print("   Baseline    : %s" % method.baseline_info)
+    print("   Repetitions : %d, rest %s between repetitions" % (reps, _hms(rest_s)))
+    if ask("Start the experiment? (y/n)", "y").lower() not in ("y", "yes"):
+        print("Cancelled.")
+        return 0
+    run_experiment(method, app, args, reps, rest_s, threads or None)
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(
+        description="HySE-EMF v%s: Hybrid Hardware & Software Energy Measurement Framework. "
+                    "Run without arguments for the interactive menu." % version(),
+        epilog="Example: ./emf --app applications/smxm --args \"2024\" --method perf "
+               "--reps 5 --rest 600")
+    p.add_argument("--check", action="store_true", help="check which methods work on this machine")
+    p.add_argument("--list", action="store_true", help="list executables in applications/")
+    p.add_argument("--version", action="version", version=version())
+    p.add_argument("--app", help="path to the executable to measure")
+    p.add_argument("--args", default="", help="arguments for the application (quoted string)")
+    p.add_argument("--method", help="1/omegawatt, 2/likwid or 3/perf")
+    p.add_argument("--reps", type=int, default=config.DEFAULT_REPETITIONS,
+                   help="repetitions (default %d)" % config.DEFAULT_REPETITIONS)
+    p.add_argument("--rest", type=int, default=config.DEFAULT_REST_SECONDS,
+                   help="rest between repetitions in seconds (default %d)" % config.DEFAULT_REST_SECONDS)
+    p.add_argument("--threads", help="set OMP_NUM_THREADS for the application")
+    p.add_argument("--results-dir", help="where to save results (default: results/)")
+    a = p.parse_args()
+
+    if a.check:
+        return do_check()
+    if a.list:
+        for x in list_apps():
+            print(x)
+        return 0
+    if not a.app and not a.method:
+        return interactive()
+    if not (a.app and a.method):
+        p.error("--app and --method must be given together (or neither, for the menu)")
+    if not (os.path.isfile(a.app) and os.access(a.app, os.X_OK)):
+        p.error("not an executable file: %s" % a.app)
+    try:
+        method = get_method(a.method)
+    except ValueError as e:
+        p.error(str(e))
+    if a.reps < 1 or a.rest < 0:
+        p.error("--reps must be >= 1 and --rest >= 0")
+    ok, msgs = method.check()
+    if not ok:
+        print("%s is not ready on this machine:" % method.name)
+        for line in msgs:
+            print("   - " + line)
+        return 1
+    print(BANNER)
+    run_experiment(method, a.app, shlex.split(a.args), a.reps, a.rest, a.threads, a.results_dir)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
