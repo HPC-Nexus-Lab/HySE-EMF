@@ -21,7 +21,7 @@ It brings three earlier frameworks together behind one menu:
 | 2 | LIKWID | Software (RAPL counters) | CPU packages + DRAM |
 | 3 | perf | Software (RAPL counters) | CPU packages + DRAM |
 
-The measurements are done by the **original scripts, run unchanged**. These are the
+The measurements are done by the **original scripts**. These are the
 same scripts used for the results in:
 
 > U. Asgher and T. Malik, *Evaluating Hardware and Software Power Measurement Tools:
@@ -29,7 +29,7 @@ same scripts used for the results in:
 > Workloads*, ICR'25, Springer LNNS, pp. 460–470, 2025.
 > DOI: [10.1007/978-3-031-95652-2_39](https://doi.org/10.1007/978-3-031-95652-2_39)
 
-V-1.2 therefore produces results with exactly the published method.
+V-1.2 is therefore based on the published method.
 
 ---
 
@@ -99,13 +99,13 @@ flowchart TD
 | Experiment controller | `emf_core/experiment.py` | Repetition loop, rest countdown, statistics, report files |
 | Back-ends | `emf_core/backends.py` | For each method: copy the original script, write the launcher, run the script, read its results |
 | Settings | `emf_core/config.py` | Default repetitions and rest time |
-| Measurement | `original-frameworks/*` | The original, tested scripts (unchanged) |
+| Measurement | `original-frameworks/*` | The original, tested scripts |
 
 ### 3.2 Key design decisions
 
-1. **Reuse the tested code unchanged.** The original scripts are not rewritten. They
+1. **Reuse the tested code.** The original scripts are not rewritten. They
    are copied into each repetition folder and started exactly as documented in their
-   READMEs. Results stay consistent with the published method.
+   READMEs, so results follow the published method.
 2. **The launcher connects any application.** The original scripts call
    `run_smxm.sh` / `run_pmxm.sh`, which used to compile and run MXM. V-1.2 generates
    this launcher so that it runs the user's executable instead. This is how any
@@ -148,7 +148,7 @@ sequenceDiagram
 
 | Method | Baseline measurement | Measurement command |
 |---|---|---|
-| Omegawatt | 20 × 10 s readings (≈ 4 min) | `wattmetre-readnew2 --tty=/dev/ttyUSB0 --nb=6` (plugs 1 + 5) |
+| Omegawatt | 60 s | `wattmetre-readnew2 --tty=/dev/ttyUSB0 --nb=6` (plugs 1 + 5) |
 | LIKWID | 60 s | `likwid-perfctr -c 0-55 -g PWR_PKG_ENERGY:PWR0,PWR_DRAM_ENERGY:PWR3` |
 | perf | 60 s | `sudo perf stat -a -e power/energy-pkg/,power/energy-ram/` |
 
