@@ -9,7 +9,7 @@ unless stated otherwise below.
 ## Sources combined in Version 1.2
 
 Version 1.2 combines three frameworks by the same author that were previously
-published as separate repositories. They are included unchanged in
+published as separate repositories. They are included in
 [`original-frameworks/`](original-frameworks/):
 
 | Folder | Original framework | Method | Original license file |
@@ -18,8 +18,8 @@ published as separate repositories. They are included unchanged in
 | `original-frameworks/LIKWRAP-V1` | LIKWRAP-V1 (https://github.com/urooj88/LIKWRAP-V1) | LIKWID (RAPL) | none included |
 | `original-frameworks/PerfE-Meter-V1` | PerfE-Meter-V1 | perf (RAPL) | none included |
 
-**The measurements in Version 1.2 are done by these original scripts, run
-unchanged** (they are copied into each repetition folder and started as
+**The measurements in Version 1.2 are done by these original scripts**
+(they are copied into each repetition folder and started as
 documented in their READMEs):
 
 | Method | Original script used |
