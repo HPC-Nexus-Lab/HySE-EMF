@@ -30,7 +30,7 @@ standard deviation and CV of every quantity.
 ### Built on the original, tested frameworks
 
 Version 1.2 combines three earlier frameworks into one package. The measurements
-are done by **their original scripts, run unchanged**. These are the scripts used
+are done by **their original scripts**. These are the scripts used
 for the results in the publication below:
 
 | Option | Original framework | Script that does the measurement |
@@ -153,7 +153,7 @@ and still saves every repetition completed so far.
 For every repetition the framework:
 
 1. creates a folder `rep_XX/` and copies the **original script** of the chosen
-   method into it, unchanged;
+   method into it;
 2. writes the small launcher that the original script calls (`run_smxm.sh` /
    `run_pmxm.sh`). In the original frameworks this launcher compiled and ran MXM;
    here it **runs your executable** (already compiled), so the measured execution
@@ -168,7 +168,7 @@ For every repetition the framework:
 
 | Method | Baseline (per repetition) | Command used by the original script |
 |---|---|---|
-| Omegawatt | 20 × 10 s readings (≈ 4 min) | `wattmetre-readnew2 --tty=/dev/ttyUSB0 --nb=6` |
+| Omegawatt | 60 s | `wattmetre-readnew2 --tty=/dev/ttyUSB0 --nb=6` |
 | LIKWID | 60 s | `likwid-perfctr -c 0-55 -g PWR_PKG_ENERGY:PWR0,PWR_DRAM_ENERGY:PWR3` |
 | perf | 60 s | `sudo perf stat -a -e power/energy-pkg/,power/energy-ram/` |
 
@@ -229,7 +229,7 @@ RAPL is available on Intel and AMD processors.
 
 ## Server settings
 
-The settings are inside the original scripts (unchanged, as used for the published results):
+The settings are inside the original scripts (as used on the HPC-Nexus server):
 
 | Setting | Value | File |
 |---|---|---|
@@ -252,7 +252,7 @@ To use another server, change these values in the original scripts.
 │   ├── config.py            # default repetitions and rest time
 │   ├── backends.py          # runs the original scripts and reads their results
 │   └── experiment.py        # repetitions, rest, statistics, reports
-├── original-frameworks/     # the three original frameworks (scripts used unchanged)
+├── original-frameworks/     # the three original frameworks (scripts used for the measurements)
 │   ├── Eng-Measurement-Framework-DPApps/   # option 1 Omegawatt
 │   ├── LIKWRAP-V1/                         # option 2 LIKWID
 │   └── PerfE-Meter-V1/                     # option 3 perf
