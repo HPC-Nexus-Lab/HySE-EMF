@@ -1,0 +1,28 @@
+# -----------------------------------------------------------------------------
+# Automatic sync: lab fork  <-  urooj88/HySE-EMF
+#
+# HOW TO USE (in the LAB's fork on GitHub, not in your own repo):
+#   1. Open the lab fork: github.com/<lab-name>/HySE-EMF
+#   2. Add file -> Create new file
+#   3. Name it:  .github/workflows/sync.yml
+#   4. Paste the content of this file -> Commit changes
+#   5. Open the "Actions" tab -> click "I understand my workflows, go ahead and enable them"
+#
+# Result: the lab fork is updated from urooj88/HySE-EMF every day at 02:00 UTC.
+# Sync immediately: Actions -> "Sync with urooj88/HySE-EMF" -> Run workflow.
+# Always make changes in urooj88/HySE-EMF, never directly in the lab fork.
+# -----------------------------------------------------------------------------
+name: Sync with urooj88/HySE-EMF
+on:
+  schedule:
+    - cron: '0 2 * * *'      # every day at 02:00 UTC
+  workflow_dispatch:         # adds a "Run workflow" button for a manual sync
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh repo sync ${{ github.repository }} --source urooj88/HySE-EMF --branch main
+        env:
+          GH_TOKEN: ${{ github.token }}
