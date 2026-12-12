@@ -1,7 +1,7 @@
-"""Back-ends: run the ORIGINAL, tested measurement scripts unchanged.
+"""Back-ends: run the ORIGINAL, tested measurement scripts.
 
 For every repetition a fresh folder is created and filled with
-  * an unchanged copy of the original script(s) from original-frameworks/
+  * a copy of the original script(s) from original-frameworks/
   * run_smxm.sh / run_pmxm.sh: the launcher the original scripts call.
     In the original frameworks these compiled and ran MXM; here they run the
     user's (already compiled) executable, so the measured execution time is the
@@ -124,7 +124,7 @@ class Omegawatt(Method):
     folder = "Eng-Measurement-Framework-DPApps"
     files = ["run_appenergy_smxm_omegawatt_stdvar.py", "run_basepower_omegawatt_var_std.py"]
     command = ["python3", "run_appenergy_smxm_omegawatt_stdvar.py", "--app-type", "serial"]
-    baseline_info = "20 x 10 s idle readings (about 4 min) before each repetition"
+    baseline_info = "60 s idle (Omegawatt power meter) before each repetition"
 
     def check(self):
         msgs = self._scripts_present()

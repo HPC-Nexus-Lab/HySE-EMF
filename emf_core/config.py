@@ -5,12 +5,12 @@
 # Experiment settings.
 #
 # The measurements themselves are done by the ORIGINAL, tested scripts in
-# original-frameworks/ (run unchanged). Their server settings stay inside
-# those scripts, exactly as used for the published results:
+# original-frameworks/. Their server settings stay inside
+# those scripts, as used on the HPC-Nexus server:
 #
 #   Omegawatt : /home/uasgher/wattmeter-readinstall/wattmetre-read/v3/wattmetre-readnew2
 #               --tty=/dev/ttyUSB0 --nb=6, plugs 1 + 5
-#               baseline: 20 x 10 s (2 s sleep between)
+#               baseline: 60 s
 #   LIKWID    : likwid-perfctr -c 0-55 -g PWR_PKG_ENERGY:PWR0,PWR_DRAM_ENERGY:PWR3
 #               baseline: sleep 60
 #   perf      : sudo perf stat -a -e power/energy-pkg/,power/energy-ram/
